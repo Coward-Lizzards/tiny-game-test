@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css" />
+  <title>Main</title>
+</head>
+
+<body onload="calcValues()">
+  <div class="tab">
+    <button class="tablinks" onclick="openTab(event, 'Character')">Character</button>
+    <button class="tablinks" onclick="openTab(event, 'Shop')">Shop</button>
+    <button class="tablinks" onclick="openTab(event, 'Dungeon')">Dungeon</button>
+
+  </div>
+
+  <div id="Character" class="tabcontent active" style="display: block;">
+    <h3>Character</h3>
+    <p>It's You</p>
+    <div>
+      <ul>
+        <li>Level:<a id="level"></a></li>
+        <li>Gold:<a id="char_gold"></a></li>
+        <li>Atk:<a id="atk"></a></li>
+        <li>Def:<a id="def"></a></li>
+        <li>Monsters Slain: <a id="monsters_slain"></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="Shop" class="tabcontent" style="display: none;">
+    <h3>Shop</h3>
+    <p>Buy Stuff</p>
+    <label>Gold:<a id="shop_gold"></a></label>
+    <div class="shop">
+      <span>
+        <card></card>
+        <label>Armor $</label>
+        <label id="armorPrice"></label>
+        <br />
+        <button onClick="buyArmor()">Buy</button>
+        <p id="shop1_log"></p>
+      </span>
+      <br />
+      <span>
+        <label>Weapons $</label>
+        <label id="weaponPrice"></label>
+        <br />
+        <button onClick="buyWeapon()">Buy</button>
+        <p id="shop2_log"></p>
+      </span>
+    </div>
+
+
+  </div>
+
+  <div id="Dungeon" class="tabcontent" style="display: none;">
+    <h3>Dungeon</h3>
+    <p>Fight Stuff</p>
+    <label>Life:<a id="monster_life"></a></label>
+    <br />
+    <button id="kill_monster" onClick="hitMonster()">Hit</button>
+    <p id="combat_log"></p>
+  </div>
+
+</body>
+<script>
+  var exp = Number(localStorage.getItem("exp")) || 0;
+  var level = Number(localStorage.getItem("level")) || 2;
+  var gold = Number(localStorage.getItem("gold")) || 1;
+  var atk = Number(localStorage.getItem("atk")) || 2;
+  var def = Number(localStorage.getItem("def")) || 0;
+  var armorPrice = Number(localStorage.getItem("armorPrice")) || 20;
+  var weaponPrice = Number(localStorage.getItem("weaponPrice")) || 20;
+  var monster_life = Number(localStorage.getItem("monster_life")) || 10;
+  var monsters_slain = Number(localStorage.getItem("monsters_slain")) || 0;
+
+
+  function saveState() {
+    localStorage.setItem("exp", exp);
+    localStorage.setItem("level", level);
+    localStorage.setItem("gold", gold);
+    localStorage.setItem("atk", atk);
+    localStorage.setItem("def", def);
+    localStorage.setItem("armorPrice", armorPrice);
+    localStorage.setItem("weaponPrice", weaponPrice);
+    localStorage.setItem("monster_life", monster_life);
+    localStorage.setItem("monsters_slain", monsters_slain);
+  }
+
+
+  function openTab(event, tabName) {
+    var i, tabcontent, tablinks;
+
+    tabcontent = document.getElementsByClassName("tabcontent");
+    for (i = 0; i < tabcontent.length; i++) {
+      tabcontent[i].style.display = "none"
+    }
+
+    tablinks = document.getElementsByClassName("tablinks");
+    for (i = 0; i < tablinks.length; i++) {
+      tablinks[i].className = tablinks[i].className.replace("active", ""
+      )
+    }
+    document.getElementById(tabName).style.display = "block";
+    event.currentTarget.className += " active";
+
+  }
+
+  function hitMonster() {
+    var damage;
+    var deadMonster = false;
+
+    damage = atk * (Math.floor(Math.random() * 5) + 1);
+
+    let log = ``;
+
+
+    if (damage > 0) {
+      monster_life = monster_life - damage;
+      log += `<br>You hit the monster for ${damage} damage!`;
+
+    }
+
+
+    if (monster_life < 0) monster_life = 0;
+
+    if (monster_life === 0) {
+      deadMonster = true;
+    }
+
+    if (deadMonster) {
+      monsters_slain++;
+      monster_life = 10 * monsters_slain;
+      exp += monsters_slain * 2;
+      gold += monsters_slain * 3;
+      log += `<br>Monster killed! +${rewardGold} gold, +${rewardExp} EXP`;
+      deadMonster = false;
+    }
+
+    if (exp >= 10) {
+      level = level + 1
+      exp = 0;
+      log += `<br>You leveled up to level ${level}!`;
+    }
+
+    document.getElementById("combat_log").innerHTML = log;
+    saveState();
+    calcValues();
+  }
+
+  function buyArmor() {
+    let log = ``;
+    if (gold >= armorPrice) {
+      gold -= armorPrice;
+      def += 2;
+      armorPrice = Math.floor(armorPrice * 1.5);
+      saveState();
+      calcValues();
+    } else {
+      log += `<br>Not enough gold!`;
+    }
+    document.getElementById("shop1_log").innerHTML = log;
+  }
+
+  function buyWeapon() {
+    let log = ``;
+    if (gold >= weaponPrice) {
+      gold -= weaponPrice;
+      atk += 2;
+      weaponPrice = Math.floor(weaponPrice * 1.5);
+      saveState();
+      calcValues();
+    } else {
+      log += `<br>Not enough gold!`;
+    }
+    document.getElementById("shop2_log").innerHTML = log;
+  }
+
+  function calcValues() {
+
+    document.getElementById("level").innerHTML = level;
+    document.getElementById("char_gold").innerHTML = gold;
+    document.getElementById("shop_gold").innerHTML = gold;
+    document.getElementById("atk").innerHTML = atk;
+    document.getElementById("def").innerHTML = def;
+    document.getElementById("armorPrice").innerHTML = armorPrice;
+    document.getElementById("weaponPrice").innerHTML = weaponPrice;
+    document.getElementById("monster_life").innerHTML = monster_life;
+    document.getElementById("monsters_slain").innerHTML = monsters_slain;
+  }
+</script>
+
+</html>
